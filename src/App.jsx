@@ -24,6 +24,32 @@ class WebGLGuard extends Component {
   }
 }
 
+// Glow position (--mx/--my) and 3D tilt (--rx/--ry, category cards only) for the card under the pointer.
+function usePointerGlow() {
+  useEffect(() => {
+    let last = null
+    const move = (e) => {
+      const el = e.target.closest?.('.gcard, .pcard, .cat__head')
+      if (last && last !== el) {
+        last.style.setProperty('--rx', '0deg')
+        last.style.setProperty('--ry', '0deg')
+      }
+      last = el
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      const x = e.clientX - r.left
+      const y = e.clientY - r.top
+      el.style.setProperty('--mx', `${x}px`)
+      el.style.setProperty('--my', `${y}px`)
+      if (!el.classList.contains('gcard')) return
+      el.style.setProperty('--rx', `${(y / r.height - 0.5) * -14}deg`)
+      el.style.setProperty('--ry', `${(x / r.width - 0.5) * 16}deg`)
+    }
+    document.addEventListener('pointermove', move, { passive: true })
+    return () => document.removeEventListener('pointermove', move)
+  }, [])
+}
+
 function useScrollMemory() {
   const loc = useLocation()
   const nav = useNavigationType()
@@ -53,6 +79,7 @@ export default function App() {
     else startSmoothScroll()
   }, [reduced])
   useScrollMemory()
+  usePointerGlow()
 
   return (
     <>

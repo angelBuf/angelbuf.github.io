@@ -24,7 +24,21 @@ export default function Category() {
   useGSAP(
     () => {
       if (reducedMotion()) return
-      gsap.from('.cat .pcard', { opacity: 0, y: 50, duration: 0.9, stagger: 0.07, ease: 'power3.out', delay: 0.25, clearProps: 'opacity,transform' })
+      // Opening reveal: the header (already morphed in by the view transition) gets a light sweep,
+      // then the windows rise out of a blur, their covers unmasking bottom-up.
+      const tl = gsap.timeline({ delay: 0.2 })
+      tl.to('.cat__shine', { translate: '110% 0', duration: 1.1, ease: 'power2.inOut' })
+        .from('.cat__sub', { opacity: 0, y: 14, duration: 0.6, ease: 'power3.out' }, 0.15)
+        .from(
+          '.cat .pgrid .pcard',
+          { opacity: 0, y: 70, scale: 0.94, filter: 'blur(14px)', duration: 1, stagger: 0.08, ease: 'expo.out', clearProps: 'opacity,transform,filter' },
+          0.25,
+        )
+        .from(
+          '.cat .pgrid .pcard__img',
+          { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.1, stagger: 0.08, ease: 'expo.inOut', clearProps: 'clipPath' },
+          0.25,
+        )
     },
     { dependencies: [id], revertOnUpdate: true },
   )
@@ -38,6 +52,7 @@ export default function Category() {
         <Icon name="back" size={16} /> Back
       </Link>
       <header className="cat__head glass" style={{ viewTransitionName: `cat-${c.id}` }}>
+        <span className="cat__shine" aria-hidden="true" />
         <span className="gcard__icon gcard__icon--big">
           <Icon name={c.icon} size={34} />
         </span>
