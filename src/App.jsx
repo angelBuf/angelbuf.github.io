@@ -9,6 +9,7 @@ import Home from './pages/Home'
 import Project from './pages/Project'
 import Category from './pages/Category'
 import NotFound from './pages/NotFound'
+import About from './pages/About'
 
 const Bubbles = lazy(() => import('./components/Bubbles'))
 const StaticBubbles = () => <div className="bubbles bubbles--static" aria-hidden="true" />
@@ -102,6 +103,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/c/:id" element={<Category />} />
           <Route path="/work/:slug" element={<Project />} />
+          <Route path="/about" element={<About />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

@@ -4,7 +4,7 @@ import path from 'path'
 const dist = 'dist'
 const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
 const slugs = Object.keys(JSON.parse(fs.readFileSync('src/data/media.json', 'utf8'))).map((s) => `work/${s}`)
-slugs.push(...['branding', 'posters', 'social', 'presentations', 'motion'].map((c) => `c/${c}`)) // keep in sync with categories in src/data/projects.js
+slugs.push('about', ...['branding', 'posters', 'social', 'presentations', 'motion'].map((c) => `c/${c}`)) // keep in sync with categories in src/data/projects.js
 for (const s of slugs) {
   const dir = path.join(dist, s)
   fs.mkdirSync(dir, { recursive: true })

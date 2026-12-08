@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { flushSync } from 'react-dom'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -9,14 +9,13 @@ import Magnet from '../components/rb/Magnet'
 import Icon from '../components/Icon'
 import { CategoryCard, ProjectCard } from '../components/Cards'
 import { categories, projects } from '../data/projects'
+import { EMAIL, LANGUAGES, TOOLS } from '../data/profile'
 import { reducedMotion } from '../lib/motion'
 import { scrollToTarget } from '../lib/smooth'
 import { useMeta } from '../lib/useMeta'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
-const EMAIL = 'buftyakangel@gmail.com'
-const TOOLS = ['Illustrator', 'Photoshop', 'InDesign', 'Figma', 'Canva', 'CapCut', 'Procreate']
 
 export default function Home() {
   useMeta(null)
@@ -111,7 +110,7 @@ export default function Home() {
       </section>
 
       <section id="about" className="about" aria-labelledby="about-title">
-        <div className="about__panel glass">
+        <div className="about__panel glass" style={{ viewTransitionName: 'about-panel' }}>
           <div>
             <p className="eyebrow">About</p>
             <h2 id="about-title" className="h2">
@@ -125,6 +124,9 @@ export default function Home() {
               I take a brief, agree the concept, produce the files and handle revisions myself, so the client works with one person from the first message to the final delivery.
               Right now I'm in my third year of Graphic Design at Vistula University in Warsaw.
             </p>
+            <Link to="/about" viewTransition className="pill about__more">
+              Learn more about me <Icon name="right" size={16} />
+            </Link>
           </div>
           <div className="about__side">
             <dl className="stats">
@@ -148,7 +150,7 @@ export default function Home() {
               ))}
             </ul>
             <h3>Languages</h3>
-            <p className="small">Ukrainian &amp; Russian (native), Polish (C1), English (B2)</p>
+            <p className="small">{LANGUAGES}</p>
           </div>
         </div>
       </section>
