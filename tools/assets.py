@@ -31,7 +31,7 @@ PROJECTS = {
         r('cards-3', blur=CARDS['cards-3']),
         r('cards-5', blur=CARDS['cards-5']),
         r('cards-4', blur=CARDS['cards-4']),
-        r('cards-2', crop=(40, 676, 592, 1489), trim=False, blur=[(120, 600, 330, 680)]),
+        r('cards-2', crop=(40, 676, 592, 1489), trim=False, blur=[(96, 590, 300, 662)]),
     ],
     'golden': [r('golden-4'), r('golden-5')],
     'noya': [k(f'noya_{i}') for i in (1, 3, 4, 5, 6, 2, 7, 9, 10, 8)],
@@ -55,8 +55,10 @@ def trim(im):
     return im.crop((max(0, box[0] - pad), max(0, box[1] - pad), min(im.width, box[2] + pad), min(im.height, box[3] + pad)))
 
 def blur(im, boxes):
+    # Destructive: shrink each region to a few pixels and scale back, so no glyph detail survives (a plain blur can stay readable).
     for b in boxes:
-        region = im.crop(b).filter(ImageFilter.GaussianBlur(9))
+        w, h = b[2] - b[0], b[3] - b[1]
+        region = im.crop(b).resize((max(1, w // 40), 2), Image.BILINEAR).resize((w, h), Image.BILINEAR).filter(ImageFilter.GaussianBlur(4))
         im.paste(region, b[:2])
     return im
 
