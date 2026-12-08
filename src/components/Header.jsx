@@ -1,4 +1,5 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import Icon from './Icon'
 
 const links = [
   ['work', 'Work'],
@@ -7,12 +8,10 @@ const links = [
 ]
 
 export default function Header() {
-  const { pathname } = useLocation()
   return (
     <header className="hdr">
-      <Link to="/" className="hdr__logo" aria-label="Anhelina Buftiak, home" viewTransition={pathname !== '/'}>
-        <span className="hdr__orb" aria-hidden="true" />
-        angie<span className="hdr__dot">.</span>
+      <Link to="/" className="hdr__logo" aria-label="Anhelina Buftiak, home">
+        AB<span>.</span>
       </Link>
       <nav aria-label="Main">
         <ul>
@@ -23,6 +22,9 @@ export default function Header() {
           ))}
         </ul>
       </nav>
+      <a className="pill hdr__cta" href="mailto:buftyakangel@gmail.com">
+        Let's talk <Icon name="arrow" size={14} />
+      </a>
     </header>
   )
 }

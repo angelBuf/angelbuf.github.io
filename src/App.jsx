@@ -7,6 +7,7 @@ import Header from './components/Header'
 import Footer from './components/Footer'
 import Home from './pages/Home'
 import Project from './pages/Project'
+import Category from './pages/Category'
 import NotFound from './pages/NotFound'
 
 const Bubbles = lazy(() => import('./components/Bubbles'))
@@ -72,6 +73,7 @@ export default function App() {
       <main id="main">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/c/:id" element={<Category />} />
           <Route path="/work/:slug" element={<Project />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

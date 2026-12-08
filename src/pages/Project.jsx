@@ -3,10 +3,11 @@ import { Link, useParams } from 'react-router-dom'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import ProjectWindow, { Chrome } from '../components/Window'
+import Icon from '../components/Icon'
+import { ProjectCard } from '../components/Cards'
 import Lightbox from '../components/Lightbox'
 import NotFound from './NotFound'
-import { bySlug, projects } from '../data/projects'
+import { bySlug, catById, projects } from '../data/projects'
 import { reducedMotion, useReducedMotionState } from '../lib/motion'
 import { useMeta } from '../lib/useMeta'
 
@@ -44,10 +45,10 @@ export default function Project() {
   const hero = p.coverImg
 
   return (
-    <article className="proj" style={{ '--tint': p.tint }}>
+    <article className="proj page" style={{ '--tint': p.tint }}>
       <div className="proj__top">
-        <Link to="/#work" className="back">
-          ← All work
+        <Link to={`/c/${p.cat}`} viewTransition className="back">
+          <Icon name="back" size={16} /> {catById(p.cat).title}
         </Link>
         <span className="proj__count" aria-hidden="true">
           {String(i + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
@@ -64,7 +65,7 @@ export default function Project() {
         <p className="proj__lede">{p.summary}</p>
       </header>
 
-      <Chrome file={p.file} className={`proj__hero glass${p.video ? ' proj__hero--video' : ''}`}>
+      <div className={`proj__hero glass${p.video ? ' proj__hero--video' : ''}`}>
         <div className="proj__heroview" style={{ viewTransitionName: `w-${p.slug}` }}>
           {p.video ? (
             <video
@@ -83,7 +84,7 @@ export default function Project() {
             <img src={hero.src} srcSet={hero.srcSet} sizes="(max-width: 900px) 94vw, 70vw" width={hero.width} height={hero.height} alt={hero.alt} fetchPriority="high" />
           )}
         </div>
-      </Chrome>
+      </div>
 
       <div className="proj__info">
         <dl className="proj__meta">
@@ -96,8 +97,10 @@ export default function Project() {
             <dd>{p.year}</dd>
           </div>
           <div>
-            <dt>Discipline</dt>
-            <dd>{p.cat}</dd>
+            <dt>Category</dt>
+            <dd>
+              <Link to={`/c/${p.cat}`}>{catById(p.cat).title}</Link>
+            </dd>
           </div>
           <div>
             <dt>Tools</dt>
@@ -137,7 +140,7 @@ export default function Project() {
           Next project
         </h2>
         <div className="next__win">
-          <ProjectWindow p={next} span={false} sizes="(max-width: 720px) 92vw, 560px" />
+          <ProjectCard p={next} sizes="(max-width: 720px) 92vw, 480px" />
         </div>
       </section>
     </article>

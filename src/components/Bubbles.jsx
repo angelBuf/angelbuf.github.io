@@ -1,70 +1,83 @@
 import { useMemo, useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Environment, Float, Lightformer } from '@react-three/drei'
+import { Float } from '@react-three/drei'
+import { Color, FrontSide, ShaderMaterial } from 'three'
 
-// Positions spread wide so the bubbles frame the content instead of sitting behind the text.
+// [x, y, z, scale]: a few big bubbles half off-screen (like the reference), smaller ones drifting between.
 const ALL = [
-  [-4.6, 2.2, -1, 1.15], [4.4, 2.6, -2, 0.9], [5.2, -1.6, 0, 1.35], [-5.4, -2.4, -2, 1.0],
-  [-1.8, -3.4, -4, 0.7], [2.2, 0.2, -5, 0.6], [-2.6, 3.6, -6, 0.55], [1.2, 3.4, -3, 0.45],
-  [-6.8, 0.4, -5, 0.8], [7.2, 0.8, -6, 0.75], [0.4, -2.2, -7, 0.9], [3.4, -3.6, -3, 0.5],
+  [5.4, 3.2, -3, 4.2], [-6.2, -4.0, -2, 3.6], [7.6, -2.8, -4, 2.6], [-3.2, 3.6, -5, 1.1],
+  [2.2, -3.6, -2, 0.9], [-0.8, 1.6, -7, 0.7], [3.6, 0.6, -6, 0.6], [-6.8, 1.2, -6, 1.3],
 ]
 
-function Bubble({ position, scale, speed }) {
+const vertexShader = /* glsl */ `
+  varying vec3 vN; varying vec3 vV; varying vec3 vW;
+  void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vW = wp.xyz;
+    vN = normalize(normalMatrix * normal);
+    vec4 mv = viewMatrix * wp;
+    vV = normalize(-mv.xyz);
+    gl_Position = projectionMatrix * mv;
+  }`
+
+// Soap film: transparent centre, rim brightness by Fresnel, rainbow thin-film tinted toward purple, two soft highlights.
+const fragmentShader = /* glsl */ `
+  uniform float uTime; uniform vec3 uTint;
+  varying vec3 vN; varying vec3 vV; varying vec3 vW;
+  void main() {
+    vec3 n = normalize(vN); vec3 v = normalize(vV);
+    float f = 1.0 - clamp(dot(n, v), 0.0, 1.0);
+    float rim = pow(f, 2.1);
+    float t = f * 2.0 + vW.y * 0.12 + vW.x * 0.05 + uTime * 0.035;
+    vec3 film = 0.5 + 0.5 * cos(6.28318 * (t + vec3(0.0, 0.33, 0.67)));
+    vec3 col = mix(uTint, film, 0.45);
+    vec3 r = reflect(-v, n);
+    float s = pow(max(dot(r, normalize(vec3(-0.5, 0.8, 0.6))), 0.0), 70.0) * 0.8
+            + pow(max(dot(r, normalize(vec3(0.7, -0.4, 0.5))), 0.0), 24.0) * 0.18;
+    float a = rim * 0.9 + 0.03 + s;
+    gl_FragColor = vec4(col * (rim * 2.1 + 0.14) + s, clamp(a, 0.0, 1.0));
+  }`
+
+function Scene({ list }) {
+  const g = useRef()
+  const mat = useMemo(
+    () =>
+      new ShaderMaterial({
+        vertexShader,
+        fragmentShader,
+        uniforms: { uTime: { value: 0 }, uTint: { value: new Color('#8f5bff') } },
+        transparent: true,
+        depthWrite: false,
+        side: FrontSide,
+      }),
+    [],
+  )
+  useFrame(({ pointer, clock }, dt) => {
+    mat.uniforms.uTime.value = clock.elapsedTime
+    const k = Math.min(1, dt * 1.5)
+    g.current.rotation.y += (pointer.x * 0.1 - g.current.rotation.y) * k
+    g.current.rotation.x += (-pointer.y * 0.06 - g.current.rotation.x) * k
+    g.current.position.y = window.scrollY * 0.0012
+  })
   return (
-    <Float speed={speed} rotationIntensity={0.6} floatIntensity={1.6} floatingRange={[-0.35, 0.35]}>
-      <mesh position={position} scale={scale}>
-        <sphereGeometry args={[1, 64, 64]} />
-        <meshPhysicalMaterial
-          color="#9d6bff"
-          emissive="#2a0d6e"
-          roughness={0.08}
-          metalness={0.05}
-          clearcoat={1}
-          clearcoatRoughness={0.04}
-          iridescence={1}
-          iridescenceIOR={1.6}
-          iridescenceThicknessRange={[200, 900]}
-          sheen={1}
-          sheenColor="#ff9be9"
-          envMapIntensity={1.6}
-          transparent
-          opacity={0.92}
-        />
-      </mesh>
-    </Float>
+    <group ref={g}>
+      {list.map(([x, y, z, s], i) => (
+        <Float key={i} speed={0.6 + (i % 3) * 0.3} rotationIntensity={0.3} floatIntensity={1.2} floatingRange={[-0.3, 0.3]}>
+          <mesh position={[x, y, z]} scale={s} material={mat}>
+            <sphereGeometry args={[1, 96, 96]} />
+          </mesh>
+        </Float>
+      ))}
+    </group>
   )
 }
 
-function Rig({ children }) {
-  const g = useRef()
-  // Slow parallax toward the pointer.
-  useFrame(({ pointer }, dt) => {
-    const k = Math.min(1, dt * 1.5)
-    g.current.rotation.y += (pointer.x * 0.12 - g.current.rotation.y) * k
-    g.current.rotation.x += (-pointer.y * 0.08 - g.current.rotation.x) * k
-    g.current.position.y = -window.scrollY * 0.0015
-  })
-  return <group ref={g}>{children}</group>
-}
-
 export default function Bubbles() {
-  const list = useMemo(() => (window.innerWidth < 720 ? ALL.slice(0, 6).map(([x, y, z, s]) => [x * 0.45, y * 1.2, z, s * 0.75]) : ALL), [])
+  const list = useMemo(() => (window.innerWidth < 720 ? ALL.slice(0, 5).map(([x, y, z, s]) => [x * 0.5, y * 1.25, z, s * 0.8]) : ALL), [])
   return (
     <div className="bubbles" aria-hidden="true">
       <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0, 9], fov: 45 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
-        <ambientLight intensity={0.5} />
-        <directionalLight position={[4, 6, 5]} intensity={2.4} color="#f3e9ff" />
-        <Rig>
-          {list.map(([x, y, z, s], i) => (
-            <Bubble key={i} position={[x, y, z]} scale={s} speed={0.8 + (i % 4) * 0.35} />
-          ))}
-        </Rig>
-        <Environment resolution={256}>
-          <Lightformer form="rect" intensity={3} color="#ffffff" position={[0, 5, -6]} scale={[10, 2, 1]} />
-          <Lightformer form="rect" intensity={2.5} color="#c9b6ff" position={[-6, 1, 2]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} />
-          <Lightformer form="rect" intensity={2} color="#ff4fd8" position={[6, -1, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} />
-          <Lightformer form="ring" intensity={2} color="#7b3cff" position={[0, -4, 4]} scale={4} />
-        </Environment>
+        <Scene list={list} />
       </Canvas>
     </div>
   )
