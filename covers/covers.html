@@ -1,0 +1,54 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- One cover per project, 1720x640. Open covers.html?c=golden to see one. build.sh exports them all.
+     Phones crop the sides, so the important part sits in the middle 1000px. -->
+<style>
+* { box-sizing: border-box; margin: 0 }
+body { width: 1720px; height: 640px; overflow: hidden }
+.c { display: none; position: relative; width: 1720px; height: 640px; overflow: hidden }
+.c.on { display: block }
+.c > *, .p > * { position: absolute }
+.full { left: 0; top: 0; width: 100% }
+.p { top: 0; height: 640px; overflow: hidden }
+.sheet { box-shadow: 0 30px 70px rgb(0 0 0 / .28) }
+</style>
+<body>
+<div class="c" id="absurd-dada"><img class="full" src="../public/work/absurd-dada/01.webp" style="top:-60px"></div>
+<div class="c" id="fame-monster"><img class="full" src="../public/work/fame-monster/01.webp" style="top:-590px"></div>
+<div class="c" id="ramyeah" style="background:#121115">
+  <img src="ramyeah-photo.jpg" style="width:1302px;left:-883px;top:-46px;transform:scaleX(-1)">
+  <img src="ramyeah-photo.jpg" style="width:1302px;left:418px;top:-46px">
+  <img src="ramyeah-dragon.svg" style="width:1302px;left:430px;top:-46px">
+  <img src="ramyeah-word.svg" style="width:640px;left:42px;top:208px">
+</div>
+<div class="c" id="angel-bakery"><img class="full" src="../public/work/angel-bakery/01.webp" style="top:-330px"></div>
+<div class="c" id="golden"><img class="full" src="../public/work/golden/01.webp" style="top:-440px"></div>
+<div class="c" id="slides-illustrated" style="background:linear-gradient(100deg,#0a1a5e,#13278a 55%,#f07a22)">
+  <img class="sheet" src="../public/work/slides-illustrated/04.webp" style="width:760px;left:-190px;top:106px;border-radius:14px">
+  <img class="sheet" src="../public/work/slides-illustrated/03.webp" style="width:760px;left:1150px;top:106px;border-radius:14px">
+  <img class="sheet" src="../public/work/slides-illustrated/01.webp" style="width:920px;left:400px;top:61px;border-radius:14px">
+</div>
+<div class="c" id="slides-diagrams" style="background:linear-gradient(100deg,#f07a22,#13278a 60%,#0a1a5e)">
+  <img class="sheet" src="../public/work/slides-diagrams/02.webp" style="width:760px;left:-190px;top:106px;border-radius:14px">
+  <img class="sheet" src="../public/work/slides-diagrams/05.webp" style="width:760px;left:1150px;top:106px;border-radius:14px">
+  <img class="sheet" src="../public/work/slides-diagrams/01.webp" style="width:920px;left:400px;top:61px;border-radius:14px">
+</div>
+<div class="c" id="slides-cards" style="background:linear-gradient(100deg,#0a1a5e,#f07a22 50%,#0a1a5e)">
+  <img class="sheet" src="../public/work/slides-cards/01.webp" style="width:760px;left:-190px;top:106px;border-radius:14px">
+  <img class="sheet" src="../public/work/slides-cards/05.webp" style="width:760px;left:1150px;top:106px;border-radius:14px">
+  <img class="sheet" src="../public/work/slides-cards/02.webp" style="width:920px;left:400px;top:61px;border-radius:14px">
+</div>
+<div class="c" id="galaxy-hookah" style="background:#120c22">
+  <div class="p" style="left:0px;width:574px"><img src="../public/work/galaxy-hookah/01.webp" style="width:574px;left:0;top:-110px"></div>
+  <div class="p" style="left:573px;width:574px"><img src="../public/work/galaxy-hookah/02.webp" style="width:574px;left:0;top:-330px"></div>
+  <div class="p" style="left:1147px;width:574px"><img src="../public/work/galaxy-hookah/03.webp" style="width:574px;left:0;top:-330px"></div>
+</div>
+<div class="c" id="date-video" style="background:#ccc">
+  <div class="p" style="left:0px;width:574px"><img src="date-1.png" style="width:574px;left:0;top:-270px"></div>
+  <div class="p" style="left:573px;width:574px"><img src="date-2.png" style="width:574px;left:0;top:-300px"></div>
+  <div class="p" style="left:1147px;width:574px"><img src="date-3.png" style="width:574px;left:0;top:-150px"></div>
+</div>
+<script>
+const id = new URLSearchParams(location.search).get('c')
+const el = document.getElementById(id); el.classList.add('on')
+</script>

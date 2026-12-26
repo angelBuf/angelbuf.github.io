@@ -6,13 +6,13 @@ import { useReducedMotionState } from './lib/motion'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import Home from './pages/Home'
-import Project from './pages/Project'
-import Category from './pages/Category'
 import NotFound from './pages/NotFound'
 import About from './pages/About'
 
 const Bubbles = lazy(() => import('./components/Bubbles'))
 const StaticBubbles = () => <div className="bubbles bubbles--static" aria-hidden="true" />
+
+const isDesk = (path) => path === '/' || path.startsWith('/c/') || path.startsWith('/work/')
 
 // No WebGL (old device, disabled GPU): keep the static background instead of a blank page.
 class WebGLGuard extends Component {
@@ -25,12 +25,12 @@ class WebGLGuard extends Component {
   }
 }
 
-// Glow position (--mx/--my) and 3D tilt (--rx/--ry, category cards only) for the card under the pointer.
-function usePointerGlow() {
+// 3D tilt (--rx/--ry) for the category card under the pointer.
+function usePointerTilt() {
   useEffect(() => {
     let last = null
     const move = (e) => {
-      const el = e.target.closest?.('.gcard, .pcard, .cat__head')
+      const el = e.target.closest?.('.gcard')
       if (last && last !== el) {
         last.style.setProperty('--rx', '0deg')
         last.style.setProperty('--ry', '0deg')
@@ -40,9 +40,6 @@ function usePointerGlow() {
       const r = el.getBoundingClientRect()
       const x = e.clientX - r.left
       const y = e.clientY - r.top
-      el.style.setProperty('--mx', `${x}px`)
-      el.style.setProperty('--my', `${y}px`)
-      if (!el.classList.contains('gcard')) return
       el.style.setProperty('--rx', `${(y / r.height - 0.5) * -14}deg`)
       el.style.setProperty('--ry', `${(x / r.width - 0.5) * 16}deg`)
     }
@@ -55,6 +52,7 @@ function useScrollMemory() {
   const loc = useLocation()
   const nav = useNavigationType()
   const pos = useRef(new Map())
+  const last = useRef(null)
   useEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
   }, [])
@@ -64,13 +62,16 @@ function useScrollMemory() {
     return () => window.removeEventListener('scroll', save)
   }, [loc.key])
   useLayoutEffect(() => {
+    const from = last.current
+    last.current = loc.pathname
     if (loc.hash) return
+    if (from && isDesk(from) && isDesk(loc.pathname)) return // opening or closing a category must not move the page
     const y = nav === 'POP' ? (pos.current.get(loc.key) ?? 0) : 0
     const lenis = getLenis()
     if (lenis) lenis.scrollTo(y, { immediate: true, force: true })
     else window.scrollTo(0, y)
     requestAnimationFrame(() => ScrollTrigger.refresh())
-  }, [loc.key, loc.hash, nav])
+  }, [loc.key, loc.hash, loc.pathname, nav])
 }
 
 export default function App() {
@@ -80,7 +81,7 @@ export default function App() {
     else startSmoothScroll()
   }, [reduced])
   useScrollMemory()
-  usePointerGlow()
+  usePointerTilt()
 
   return (
     <>
@@ -100,9 +101,12 @@ export default function App() {
       <Header />
       <main id="main">
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/c/:id" element={<Category />} />
-          <Route path="/work/:slug" element={<Project />} />
+          {/* One layout for all three, so the home page stays mounted while a category or project opens over it. */}
+          <Route element={<Home />}>
+            <Route path="/" element={null} />
+            <Route path="/c/:id" element={null} />
+            <Route path="/work/:slug" element={null} />
+          </Route>
           <Route path="/about" element={<About />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

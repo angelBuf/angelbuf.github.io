@@ -34,6 +34,7 @@ export const getLenis = () => lenis
 export function scrollToTarget(target, offset = 0) {
   const el = typeof target === 'string' ? document.querySelector(target) : target
   if (!el) return
+  lenis?.resize() // coming from another page Lenis still remembers that page's height and would stop short
   if (lenis) lenis.scrollTo(el, { offset, duration: 1.4, easing: (t) => 1 - Math.pow(1 - t, 4) })
   else el.scrollIntoView({ behavior: 'auto', block: 'start' })
   // keep keyboard users in the right place

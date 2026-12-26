@@ -17,13 +17,13 @@ export default function Lightbox({ items, index, onIndex, onClose, opener }) {
       document.documentElement.classList.add('lightbox-open')
     } else {
       if (d.open) d.close()
-      lenis?.start()
+      if (!document.documentElement.classList.contains('folder-open')) lenis?.start()
       document.documentElement.classList.remove('lightbox-open')
       opener?.current?.focus?.()
     }
     return () => {
       document.documentElement.classList.remove('lightbox-open')
-      getLenis()?.start()
+      if (!document.documentElement.classList.contains('folder-open')) getLenis()?.start()
     }
   }, [open, opener])
 

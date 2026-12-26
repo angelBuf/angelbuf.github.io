@@ -2,8 +2,9 @@ import { Link } from 'react-router-dom'
 import Icon from './Icon'
 
 const links = [
-  ['work', 'Work'],
   ['about', 'About'],
+  ['work', 'Work'],
+  ['services', 'Services'],
   ['contact', 'Contact'],
 ]
 
@@ -22,9 +23,9 @@ export default function Header() {
           ))}
         </ul>
       </nav>
-      <a className="pill hdr__cta" href="mailto:buftyakangel@gmail.com">
+      <Link className="pill hdr__cta" to="/#contact">
         Let's talk <Icon name="arrow" size={14} />
-      </a>
+      </Link>
     </header>
   )
 }

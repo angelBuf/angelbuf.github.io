@@ -4,13 +4,32 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import Icon from '../components/Icon'
+import Tools from '../components/Tools'
 import Magnet from '../components/rb/Magnet'
-import { bySlug } from '../data/projects'
-import { EMAIL, LANGUAGES, LINKS, PORTRAIT, PROCESS, STUDIO, TIMELINE, TOOLS } from '../data/profile'
+import { CV, EDUCATION, EMAIL, EXPERIENCE, LANGUAGES, LINKS, PORTRAIT, PROCESS } from '../data/profile'
 import { reducedMotion } from '../lib/motion'
 import { useMeta } from '../lib/useMeta'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
+
+const Timeline = ({ items }) => (
+  <ol className="ab__timeline">
+    {items.map((t) => (
+      <li key={t.what}>
+        <span className="ab__when">{t.when}</span>
+        <div>
+          <h3>{t.what}</h3>
+          <p className="ab__where">{t.where}</p>
+          <ul>
+            {t.points.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </div>
+      </li>
+    ))}
+  </ol>
+)
 
 export default function About() {
   useMeta('About', 'Anhelina Buftiak, graphic and brand designer in Warsaw: story, experience, process and links.')
@@ -34,13 +53,6 @@ export default function About() {
         start: 'top 88%',
         onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1, stagger: 0.08, ease: 'expo.out' }),
       })
-      gsap.from('.ab__photo', {
-        clipPath: 'inset(100% 0% 0% 0% round 22px)',
-        duration: 1.2,
-        stagger: 0.09,
-        ease: 'expo.inOut',
-        scrollTrigger: { trigger: '.ab__studio', start: 'top 80%' },
-      })
     },
     { scope: root },
   )
@@ -53,6 +65,9 @@ export default function About() {
 
       <header className="ab__hero cat__head glass" style={{ viewTransitionName: 'about-panel' }}>
         <span className="cat__shine" aria-hidden="true" />
+        <a className="pill pill--solid ab__cv" href={CV} download>
+          Download my CV
+        </a>
         <div className="ab__portrait">{PORTRAIT ? <img src={PORTRAIT} alt="Anhelina Buftiak" /> : <span aria-hidden="true">AB</span>}</div>
         <div className="ab__hero-text">
           <p className="eyebrow">About</p>
@@ -71,7 +86,7 @@ export default function About() {
                     <span className="gcard__sub">{l.label}</span>
                     <span className="ab__link-value">{l.value}</span>
                   </span>
-                  <span className="gcard__arrow">
+                  <span className="go">
                     <Icon name="arrow" size={16} />
                   </span>
                 </a>
@@ -105,61 +120,27 @@ export default function About() {
         </div>
       </section>
 
-      <section className="ab__studio" aria-labelledby="studio-title">
-        <h2 id="studio-title" className="eyebrow">
-          From the studio
-        </h2>
-        <div className="ab__photos">
-          {STUDIO.map((slug) => {
-            const p = bySlug(slug)
-            const img = p?.coverImg
-            if (!img) return null
-            return (
-              <Link key={slug} to={`/work/${slug}`} viewTransition className="ab__photo pcard">
-                <img src={img.src} srcSet={img.srcSet} sizes="(max-width: 640px) 92vw, 33vw" width={img.width} height={img.height} alt={img.alt} loading="lazy" decoding="async" />
-                <span className="pcard__meta">
-                  <span>
-                    <span className="pcard__title">{p.title}</span>
-                    <span className="pcard__kind">{p.kind}</span>
-                  </span>
-                  <span className="pcard__arrow">
-                    <Icon name="arrow" size={14} />
-                  </span>
-                </span>
-              </Link>
-            )
-          })}
-        </div>
-      </section>
-
       <div className="ab__grid">
         <section className="ab__reveal glass ab__box" aria-labelledby="exp-title">
-          <h2 id="exp-title" className="eyebrow">
-            Experience &amp; education
+          <h2 id="exp-title" className="h2">
+            Experience
           </h2>
-          <ol className="ab__timeline">
-            {TIMELINE.map((t) => (
-              <li key={t.what}>
-                <span className="ab__when">{t.when}</span>
-                <strong>{t.what}</strong>
-                <span>{t.where}</span>
-              </li>
-            ))}
-          </ol>
+          <Timeline items={EXPERIENCE} />
+          <h2 className="h2 ab__edu">Education</h2>
+          <Timeline items={EDUCATION} />
         </section>
         <section className="ab__reveal glass ab__box" aria-labelledby="kit-title">
           <h2 id="kit-title" className="eyebrow">
             Toolkit
           </h2>
-          <ul className="tags">
-            {TOOLS.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
+          <Tools />
           <h2 className="eyebrow ab__sub">Languages</h2>
           <p className="small">{LANGUAGES}</p>
           <h2 className="eyebrow ab__sub">Based in</h2>
-          <p className="small">Warsaw, Poland · open to remote projects</p>
+          <p className="small">
+            Warsaw, Poland. Open to projects.
+          </p>
+          <p className="ab__legal">Legally authorised to work in Poland, no work permit needed</p>
         </section>
       </div>
 
